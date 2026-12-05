@@ -247,8 +247,9 @@ Item {
         // passages. The thin plinth also looks better than tapering to exactly
         // zero.
         const plinth = Math.max(1.5, D * 0.012);
-        const swing = Math.max(1, (mirrored ? mid : D) - plinth);
-
+				const avail = (mirrored ? mid : D) - plinth;
+				const strokeHalf = form === "wave" ? lineWidth / 2 : 0;
+				const swing = Math.max(1, avail * 0.92 - strokeHalf);   // ~8% headroom for spline overshoot
         // With tapering, the band values sit between two zero points at the
         // ends, so the curve rises from the plinth and returns to it instead of
         // ending abruptly at the edge.
