@@ -252,6 +252,14 @@ PluginSettings {
         unit: "%"
     }
 
+		ToggleSetting {
+    		visible: !root.asWidget
+    		settingKey: "autosens"
+    		label: I18n.trFor("audioFx", "Automatic sensitivity")
+    		description: I18n.trFor("audioFx", "cava's automatic sensitivity. Adapts the gain to the loudness of the music, but turns quiet passages up until the noise floor flickers. Sensitivity then only sets the starting gain.")
+    		defaultValue: false
+		}
+
     SliderSetting {
         visible: !root.asWidget
         settingKey: "noiseReduction"
