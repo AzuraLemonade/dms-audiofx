@@ -34,6 +34,10 @@ Item {
         return SettingsData.getPluginSetting("audioFx", "colorChoice", "primary") === "custom"
             && /^#[0-9a-fA-F]{6,8}$/.test(own) ? own : Theme.primary;
     }
+    readonly property bool autosens: {
+        root._t;
+        return SettingsData.getPluginSetting("audioFx", "autosens", false);
+    }
 
     readonly property int halfCount: Math.max(6, Math.round(barCount / 2))
     readonly property real innerRadius: coverSize / 2 + 5
@@ -82,7 +86,7 @@ Item {
 [general]
 framerate=30
 bars=${root.halfCount}
-autosens=0
+autosens=${root.autosens ? 1 : 0}
 sensitivity=100
 
 [output]

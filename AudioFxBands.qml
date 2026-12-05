@@ -43,6 +43,10 @@ Item {
         root._t;
         return Math.max(10, Math.min(300, cfg("sensitivity", 100)));
     }
+    readonly property bool autosens: {
+        root._t;
+        return SettingsData.getPluginSetting("audioFx", "autosens", false);
+    }
     // cava: int 0-100, cava's default is 77. Controls the integral and gravity
     // filters together; low means fast and jittery, high means sluggish and
     // calm. DMS uses 35 here, but also sets integral/gravity/ignore by hand;
@@ -69,7 +73,7 @@ Item {
     readonly property string confPath: `${Paths.strip(StandardPaths.writableLocation(StandardPaths.TempLocation))}/dms-audiofx.conf`
 
     // If one of these values changes, cava must restart with a new config.
-    readonly property string cavaKey: `${bands}:${frameRate}:${sensitivity}:${noiseReduction}`
+    readonly property string cavaKey: `${bands}:${frameRate}:${sensitivity}:${noiseReduction}:${autosens}`
     onCavaKeyChanged: {
         rebuilding = true;
         rebuildTimer.restart();
@@ -103,7 +107,7 @@ Item {
 [general]
 framerate=${root.frameRate}
 bars=${root.bands}
-autosens=0
+autosens=${root.autosens ? 1 : 0}
 sensitivity=${root.sensitivity}
 
 [output]
