@@ -24,6 +24,10 @@ Item {
     property bool active: false
     property int fps: 30
     property int sensitivity: 100
+		readonly property bool autosens: {
+		    root._t;
+		    return SettingsData.getPluginSetting("audioFx", "autosens", false);
+		}
     property string key: "global"
 
     property var bands: new Array(16).fill(0)
@@ -42,7 +46,7 @@ Item {
     Component.onCompleted: cavaCheck.running = true
 
     readonly property string confPath: `${Paths.strip(StandardPaths.writableLocation(StandardPaths.TempLocation))}/dms-audiofx-levels-${root.key}.conf`
-    readonly property string cavaKey: `${fps}:${sensitivity}`
+    readonly property string cavaKey: `${fps}:${sensitivity}:${autosens}`
     property bool restarting: false
     onCavaKeyChanged: {
         restarting = true;
@@ -115,7 +119,7 @@ Item {
 [general]
 framerate=${root.fps}
 bars=16
-autosens=0
+autosens=${root.autosens ? 1 : 0}
 sensitivity=${root.sensitivity}
 
 [output]
