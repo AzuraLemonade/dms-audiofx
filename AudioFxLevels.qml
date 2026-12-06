@@ -17,6 +17,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Common
+import "AudioFxInput.js" as AudioFxInput
 
 Item {
     id: root
@@ -25,6 +26,10 @@ Item {
     property int fps: 30
     property int sensitivity: 100
     property string key: "global"
+    readonly property string cavaSource: {
+        SettingsData.pluginSettings;
+        return String(SettingsData.getPluginSetting("audioFx", "cavaSource", "auto") || "auto");
+    }
 
     property var bands: new Array(16).fill(0)
     property real level: 0
@@ -42,7 +47,7 @@ Item {
     Component.onCompleted: cavaCheck.running = true
 
     readonly property string confPath: `${Paths.strip(StandardPaths.writableLocation(StandardPaths.TempLocation))}/dms-audiofx-levels-${root.key}.conf`
-    readonly property string cavaKey: `${fps}:${sensitivity}`
+    readonly property string cavaKey: `${fps}:${sensitivity}:${cavaSource}`
     property bool restarting: false
     onCavaKeyChanged: {
         restarting = true;
@@ -112,7 +117,7 @@ Item {
         id: cava
         running: root.active && root.cavaAvailable && !root.restarting
         command: ["sh", "-c", `cat <<'CAVACONF' > ${root.confPath}
-[general]
+${AudioFxInput.section(root.cavaSource)}[general]
 framerate=${root.fps}
 bars=16
 autosens=0
