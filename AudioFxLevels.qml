@@ -25,10 +25,11 @@ Item {
     property bool active: false
     property int fps: 30
     property int sensitivity: 100
-		readonly property bool autosens: {
-		    root._t;
-		    return SettingsData.getPluginSetting("audioFx", "autosens", false);
-		}
+    readonly property var _t: SettingsData.pluginSettings
+    readonly property bool autosens: {
+        root._t;
+        return SettingsData.getPluginSetting("audioFx", "autosens", false);
+    }
     property string key: "global"
     readonly property string cavaSource: {
         SettingsData.pluginSettings;
