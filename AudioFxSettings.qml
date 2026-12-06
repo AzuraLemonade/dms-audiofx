@@ -10,6 +10,7 @@
 import QtQuick
 import qs.Common
 import qs.Modules.Plugins
+import qs.Services
 import qs.Widgets
 
 PluginSettings {
@@ -21,6 +22,23 @@ PluginSettings {
     // config), so the edge visualizer and the glow stay on the plugin page.
     property string instanceId: ""
     readonly property bool asWidget: instanceId !== ""
+
+    // Audio outputs for the "Audio source" dropdown. The saved value is the
+    // PipeWire node name; "auto" leaves cava on its own default.
+    readonly property var sourceOptions: {
+        const opts = [{
+            label: I18n.trFor("audioFx", "Default output (automatic)"),
+            value: "auto"
+        }];
+        for (const n of (AudioService.pipewireNodes ?? [])) {
+            if (n.name && n.audio && n.isSink && !n.isStream)
+                opts.push({
+                    label: n.description || n.nickname || n.name,
+                    value: n.name
+                });
+        }
+        return opts;
+    }
 
     SelectionSetting {
         visible: !root.asWidget
@@ -279,6 +297,15 @@ PluginSettings {
         minimum: 10
         maximum: 60
         unit: "fps"
+    }
+
+    SelectionSetting {
+        visible: !root.asWidget
+        settingKey: "cavaSource"
+        label: I18n.trFor("audioFx", "Audio source")
+        description: I18n.trFor("audioFx", "Which audio output the visualizer listens to. Automatic follows your default output and reacts to everything you hear; pick one output to react to that alone.")
+        options: root.sourceOptions
+        defaultValue: "auto"
     }
 
     ToggleSetting {

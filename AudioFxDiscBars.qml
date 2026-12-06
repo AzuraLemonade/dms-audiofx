@@ -16,6 +16,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
+import "AudioFxInput.js" as AudioFxInput
 
 Item {
     id: root
@@ -37,6 +38,11 @@ Item {
     readonly property bool autosens: {
         root._t;
         return SettingsData.getPluginSetting("audioFx", "autosens", false);
+    }
+
+    readonly property string cavaSource: {
+        SettingsData.pluginSettings;
+        return String(SettingsData.getPluginSetting("audioFx", "cavaSource", "auto") || "auto");
     }
 
     readonly property int halfCount: Math.max(6, Math.round(barCount / 2))
@@ -65,7 +71,7 @@ Item {
     Component.onCompleted: cavaCheck.running = true
 
     readonly property string confPath: `${Paths.strip(StandardPaths.writableLocation(StandardPaths.TempLocation))}/dms-audiofx-disc-${root.windowKey}.conf`
-    readonly property string cavaKey: `${halfCount}`
+    readonly property string cavaKey: `${halfCount}:${cavaSource}`
     property bool restarting: false
     onCavaKeyChanged: {
         restarting = true;
@@ -83,7 +89,7 @@ Item {
         // StandardPaths needs `import QtCore`; without it confPath is empty and
         // the shell command fails silently
         command: ["sh", "-c", `cat <<'CAVACONF' > ${root.confPath}
-[general]
+${AudioFxInput.section(root.cavaSource)}[general]
 framerate=30
 bars=${root.halfCount}
 autosens=${root.autosens ? 1 : 0}

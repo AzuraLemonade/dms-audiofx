@@ -15,6 +15,7 @@ import QtQuick
 import Quickshell.Io
 import qs.Common
 import qs.Services
+import "AudioFxInput.js" as AudioFxInput
 
 Item {
     id: root
@@ -47,6 +48,11 @@ Item {
         root._t;
         return SettingsData.getPluginSetting("audioFx", "autosens", false);
     }
+    // Which audio output cava listens to ("auto" = cava's own default).
+    readonly property string cavaSource: {
+        root._t;
+        return String(cfg("cavaSource", "auto") || "auto");
+    }
     // cava: int 0-100, cava's default is 77. Controls the integral and gravity
     // filters together; low means fast and jittery, high means sluggish and
     // calm. DMS uses 35 here, but also sets integral/gravity/ignore by hand;
@@ -73,7 +79,7 @@ Item {
     readonly property string confPath: `${Paths.strip(StandardPaths.writableLocation(StandardPaths.TempLocation))}/dms-audiofx.conf`
 
     // If one of these values changes, cava must restart with a new config.
-    readonly property string cavaKey: `${bands}:${frameRate}:${sensitivity}:${noiseReduction}:${autosens}`
+    readonly property string cavaKey: `${bands}:${frameRate}:${sensitivity}:${noiseReduction}:${autosens}:${cavaSource}`
     onCavaKeyChanged: {
         rebuilding = true;
         rebuildTimer.restart();
@@ -104,7 +110,7 @@ Item {
         // CavaService.
         running: root.wantsData && !root.rebuilding
         command: ["sh", "-c", `cat <<'CAVACONF' > ${root.confPath}
-[general]
+${AudioFxInput.section(root.cavaSource)}[general]
 framerate=${root.frameRate}
 bars=${root.bands}
 autosens=${root.autosens ? 1 : 0}
