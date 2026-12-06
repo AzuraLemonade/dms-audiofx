@@ -11,7 +11,9 @@
 // needs "<name>.monitor" instead of the plain name, change it here, once.
 function section(source) {
     const s = String(source || "auto").trim();
+    // First line records what the plugin saw when it wrote this file.
+    const note = "# current cavaSource=" + (s || "auto") + "\n";
     if (s === "" || s === "auto" || /[\r\n\[\]]/.test(s))
-        return "";
-    return "[input]\nmethod=pulse\nsource=" + s + "\n\n";
+        return note;
+    return note + "[input]\nmethod=pulse\nsource=" + s + "\n\n";
 }
