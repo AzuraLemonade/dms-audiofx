@@ -34,6 +34,7 @@ Item {
         return SettingsData.getPluginSetting("audioFx", "colorChoice", "primary") === "custom"
             && /^#[0-9a-fA-F]{6,8}$/.test(own) ? own : Theme.primary;
     }
+    readonly property var _t: SettingsData.pluginSettings
     readonly property bool autosens: {
         root._t;
         return SettingsData.getPluginSetting("audioFx", "autosens", false);
